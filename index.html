@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="./style.css?v=rink27">
 <link rel="stylesheet" href="arena-x.css?v=rink27">
 <link rel="stylesheet" href="season.css?v=rink27">
+<link rel="stylesheet" href="lineup.css?v=freelineup1">
 </head>
 <body>
   <main id="app">
@@ -24,7 +25,7 @@
           <span class="versus">VS</span>
           <div class="team-pick away"><label for="away-team">OPPONENT</label><div class="team-badge" id="away-badge"><img src="./logos/CGY.svg" alt="Calgary Flames logo"></div><select id="away-team" aria-label="Opponent team"></select><small id="away-name"></small><button id="away-roster" class="roster-link">View roster</button></div>
         </div>
-        <label class="player-select"><span id="player-select-label">STARTING SKATER</span><select id="home-player" aria-label="Choose your starting player"><option>Loading roster…</option></select></label><div class="settings"><label>DIFFICULTY<select id="difficulty"><option value="rookie">Rookie</option><option value="pro" selected>Pro</option><option value="allstar">All-Star</option><option value="hell">HELL · Expert AI</option><option value="nomercy">NO MERCY · Extreme AI</option></select></label><label>PERIOD LENGTH<select id="period-length"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select></label></div>
+        <label class="player-select"><span id="player-select-label">STARTING SKATER</span><select id="home-player" aria-label="Choose your starting player"><option>Loading roster…</option></select></label><div id="starter-photo" class="lu-starter"></div><div id="lineup-status">STANDARD NHL ROSTER</div><div class="settings"><label>DIFFICULTY<select id="difficulty"><option value="rookie">Rookie</option><option value="pro" selected>Pro</option><option value="allstar">All-Star</option><option value="hell">HELL · Expert AI</option><option value="nomercy">NO MERCY · Extreme AI</option></select></label><label>PERIOD LENGTH<select id="period-length"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select></label></div>
         <button class="secondary" id="arena-studio" style="width:100%;margin:8px 0">ARENA CUSTOMIZER</button><button id="start" class="primary" disabled>DROP THE PUCK <svg viewBox="0 0 24 24" fill="currentColor"><path d="m9 5 11 7-11 7Z"/></svg></button>
         <div class="academy-entry"><label for="academy-role">MOUSE SKILLS ACADEMY</label><select id="academy-role"><option value="skater">Skater tutorial</option><option value="goalie">Goalie tutorial</option><option value="skater-free">Free skate &amp; shooting</option><option value="goalie-free">Free goalie practice</option></select><button id="academy-start" class="secondary" disabled>START PRACTICE</button></div><div class="card-note"><span id="mode-note">YOU ATTACK RIGHT</span><span>3 PERIODS + OVERTIME</span></div><div class="sync-summary"><button id="all-rosters">NHL PLAYER DIRECTORY</button><button id="sync-now">SYNC</button><span id="roster-status" aria-live="polite">Loading all 32 rosters…</span></div>
       </div>
@@ -51,7 +52,7 @@
     <div id="loading"><div class="wordmark">RINK<span>26</span></div><span>PREPARING THE ICE</span><i></i></div>
     <noscript>This game needs JavaScript enabled to run.</noscript>
   </main>
-  <script type="module" src="./bootstrap.mjs?v=rink27"></script>
+  <script type="module" src="./bootstrap.mjs?v=freelineup1"></script>
 <script>
 (()=>{
 const get=id=>document.getElementById(id),key='rink26.standalone.setup.v1',fields=['home-team','away-team','difficulty','period-length'];
@@ -102,6 +103,7 @@ observer.observe(get('loading'),{attributes:true,attributeFilter:['class']});rea
 })();
 </script></body>
 </html>
+
 
 
 

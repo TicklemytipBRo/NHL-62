@@ -1,4 +1,6 @@
-import {installStandalone} from './standalone-menu.mjs?v=rink27';
+import {withLineup} from './lineup-system.mjs?v=freelineup1';
+import {installLineup,photoMarkup} from './lineup-ui.mjs?v=freelineup1';
+import {installStandalone} from './standalone-menu.mjs?v=freelineup1';
 import {openArena} from './studio.mjs?v=rink27';
 import {MouseStick,CAMERAS,wrapAngle,aimFromBlade,performStickGesture,followPuckPose} from './stick-control.mjs?v=rink27';
 import {MouseAcademy} from './mouse-academy.mjs?v=rink27';
@@ -7,11 +9,11 @@ import {cameraInput} from './dynasty-engine.mjs?v=rink27';
 import { TEAMS, clamp } from './engine.mjs?v=rink27';
 import { EliteGame } from './elite-engine.mjs?v=rink27';
 import {withManagerRules} from './manager-rules.mjs?v=rink27';
-const HockeyGame=withManagerRules(EliteGame);
+const HockeyGame=withLineup(withManagerRules(EliteGame));
 import {installElite} from './elite-ui.mjs?v=rink27';
 import {customizeRoster,teamPresentation,teamPack} from './team-builder.mjs?v=rink27';
 import { installExpansion } from './expansion-ui.mjs?v=rink27';
-let legends=null,expansion=null,academy=null;const mouse=new MouseStick();let track=false,rightLook=false,altLook=false,rightDistance=0,lastMouse=null,stickFacing=0,hadLock=false;
+let lineupUI=null,legends=null,expansion=null,academy=null;const mouse=new MouseStick();let track=false,rightLook=false,altLook=false,rightDistance=0,lastMouse=null,stickFacing=0,hadLock=false;
 import { RinkRenderer } from './render.mjs?v=rink27';
 import { ArenaAudio } from './audio.mjs?v=rink27';
 import { Controls, LABELS, keyLabel, DEFAULTS } from './controls.mjs?v=rink27';
@@ -70,7 +72,7 @@ function start(type="exhibition"){
   if(typeof type!=="string")type="exhibition";if(type==='club')refreshClub();
   if(!view){toast('Enable graphics acceleration and reload to play in 3D.');return;}const h=rosterStore.get(TEAMS[home].short),a=rosterStore.get(TEAMS[away].short);if(!h||!a){toast('Wait for both team rosters to load');return;}
   audio.unlock().then(()=>audio.warmVoices(expansion.broadcast.desk)).catch(()=>{});resetInput();hideModal();
-  let matchOptions=expansion.options(type);if(dynasty){dxEvents=[];dxLast=[{},{}];dxSent=false;dxAck=false;matchOptions={...matchOptions,club:dynasty.club?.enabled?{...dynasty.club,enabled:true}:{enabled:false},customPlayer:dynasty.career?{...dynasty.profile,enabled:true}:null,pro:dynasty.career&&!dynasty.training?dynasty.pro:null,matchType:dynasty.training?dynasty.drillType:'exhibition',rules:!dynasty.training,manager:dynasty.role==='manager',replays:!dynasty.training&&dynasty.role!=='manager'};}if(!dynasty&&!quickCards&&matchOptions.club.enabled){const roster=expansion.homeRoster(h.players,matchOptions.club);if(!roster.some(p=>p.id===chosenSkaters[TEAMS[home].short]&&p.position!=='G'))chosenSkaters[TEAMS[home].short]=roster.find(p=>p.position!=='G')?.id;if(!roster.some(p=>p.id===chosenGoalies[TEAMS[home].short]&&p.position==='G'))chosenGoalies[TEAMS[home].short]=roster.find(p=>p.position==='G')?.id;}game.start({...matchOptions,winter,home,away,difficulty:$('difficulty').value,periodLength:Number($('period-length').value),playerMode,homeSkater:chosenSkaters[TEAMS[home].short],homeGoalie:chosenGoalies[TEAMS[home].short],awaySkater:chosenSkaters[TEAMS[away].short],awayGoalie:chosenGoalies[TEAMS[away].short]},dynasty?dxSources(h,a):[quickCards&&type==='exhibition'?quickHome(h):customizeRoster(expansion.homeRoster(h.players,matchOptions.club),matchOptions.club),a.players]);
+  const freeRoster=['exhibition','club'].includes(type)?lineupUI?.current():null;let matchOptions=expansion.options(type);if(freeRoster)matchOptions={...matchOptions,customPlayer:null};if(dynasty){dxEvents=[];dxLast=[{},{}];dxSent=false;dxAck=false;matchOptions={...matchOptions,club:dynasty.club?.enabled?{...dynasty.club,enabled:true}:{enabled:false},customPlayer:dynasty.career?{...dynasty.profile,enabled:true}:null,pro:dynasty.career&&!dynasty.training?dynasty.pro:null,matchType:dynasty.training?dynasty.drillType:'exhibition',rules:!dynasty.training,manager:dynasty.role==='manager',replays:!dynasty.training&&dynasty.role!=='manager'};}if(!freeRoster&&!dynasty&&!quickCards&&matchOptions.club.enabled){const roster=expansion.homeRoster(h.players,matchOptions.club);if(!roster.some(p=>p.id===chosenSkaters[TEAMS[home].short]&&p.position!=='G'))chosenSkaters[TEAMS[home].short]=roster.find(p=>p.position!=='G')?.id;if(!roster.some(p=>p.id===chosenGoalies[TEAMS[home].short]&&p.position==='G'))chosenGoalies[TEAMS[home].short]=roster.find(p=>p.position==='G')?.id;}game.start({...matchOptions,winter,home,away,difficulty:$('difficulty').value,periodLength:Number($('period-length').value),playerMode,homeSkater:chosenSkaters[TEAMS[home].short],homeGoalie:chosenGoalies[TEAMS[home].short],awaySkater:chosenSkaters[TEAMS[away].short],awayGoalie:chosenGoalies[TEAMS[away].short]},dynasty?dxSources(h,a):[freeRoster||customizeRoster(expansion.homeRoster(h.players,matchOptions.club),matchOptions.club),a.players]);
   view.yaw=0;view.pitch=-.40;stickFacing=0;track=false;if(!view.fallback)view.setCameraMode(dynasty?.role==='manager'?'broadcast':'first');view.rebuildPlayers();$('home-abbr').textContent=teamPresentation(game.settings,0,TEAMS).short;refreshCamera();$('menu').classList.add('hidden');$('hud').classList.add('hidden');$('pause').classList.add('hidden');document.body.classList.add('playing');document.body.classList.toggle('goalie-mode',playerMode==='goalie');$('touch-controls').classList.add('hidden');$('start').blur();previousMode='';refreshHints();if(game.drill){beginIntro('match');finishIntro();}else if(dynasty)beginIntro('match');else anthemPrelude();
 }
 let anthemPlayer=null;
@@ -105,7 +107,7 @@ function saveAndReturnMain(){
 }
 $('save-return-main').onclick=saveAndReturnMain;
 function returnToMenu(){legends?.stop();game.benchRemaining=0;game.changing=false;if(academy){exitAcademy();return;}if(dynasty){dxPost('DX_EXIT');return;}game.zamboni=null;if(intro)finishIntro();hideModal();resetInput();game.mode='menu';$('menu').classList.remove('hidden');$('hud').classList.add('hidden');$('pause').classList.add('hidden');$('touch-controls').classList.add('hidden');document.body.classList.remove('playing','goalie-mode');applyRosterPreview();expansion?.broadcast.stop();audio.stopCrowdChant();audio.stopCinematic();if(anthemPlayer){anthemPlayer.onended=null;anthemPlayer.pause();anthemPlayer=null;}$('start').focus();}
-function hideModal(){ expansion?.broadcast.stop();$('modal-layer').classList.add('hidden');$('modal').replaceChildren();modalClose=null;binding=null;rosterDialogTeam=null;$('modal').classList.remove('wide-modal'); }
+function hideModal(){ expansion?.broadcast.stop();$('modal-layer').classList.add('hidden');$('modal').replaceChildren();modalClose=null;binding=null;rosterDialogTeam=null;$('modal').classList.remove('wide-modal','lineup-modal'); }
 function showModal(html,close=null){if(game.mode==='final'&&!dynasty){html+=expansion?.rewardSummary?.()||'';if(!html.includes('save-return-modal'))html+='<button class="secondary" id="save-return-modal">SAVE &amp; RETURN TO MENU</button>';$('modal').innerHTML=html;}else $('modal').innerHTML=html;if($('save-return-modal'))$('save-return-modal').onclick=saveAndReturnMain;$('modal-layer').classList.remove('hidden');modalClose=close;$('modal').querySelector('button')?.focus({preventScroll:true});$('modal').scrollTop=0;resetInput();}
 function showPause(){
   if(legends?.guest){if(confirm('Leave the online match?'))returnToMenu();return;}
@@ -140,21 +142,22 @@ function setMode(mode){
 function refreshPlayerPicker(){
   const code=TEAMS[home].short,roster=rosterStore.get(code),keeper=playerMode==='goalie';$('player-select-label').textContent=keeper?'STARTING GOALIE':'STARTING SKATER';
   if(dynasty?.career){$('home-player').innerHTML='<option>'+esc(dynasty.profile.name)+' · '+esc(dynasty.profile.position)+'</option>';$('home-player').disabled=true;$('start').disabled=!view||!roster||!rosterStore.get(TEAMS[away].short);return;}
-  const activeRoster=dynasty?dxSources(roster||{players:[]},{players:[]})[0]:quickCards?quickHome(roster):expansion?.club().enabled?customizeRoster(expansion.homeRoster(roster?.players??[],expansion.club()),expansion.club()):roster?.players??[];const players=activeRoster.filter(p=>keeper?p.position==='G':p.position!=='G');const choices=keeper?chosenGoalies:chosenSkaters;$('home-player').disabled=!players.length;
-  if(!players.some(p=>p.id===choices[code]))choices[code]=(quickCards?players.find(p=>p.cardSlot===(keeper?'G1':'L1-C'))??players[0]:players.find(p=>p.lastName==='McDavid')??players[0])?.id;
+  const freeRoster=lineupUI?.current();const activeRoster=freeRoster||(dynasty?dxSources(roster||{players:[]},{players:[]})[0]:quickCards?quickHome(roster):expansion?.club().enabled?customizeRoster(expansion.homeRoster(roster?.players??[],expansion.club()),expansion.club()):roster?.players??[]);const players=activeRoster.filter(p=>keeper?p.position==='G':p.position!=='G'&&(!freeRoster||/^(L1-|D1-)/.test(p.lineupSlot)));const choices=keeper?chosenGoalies:chosenSkaters;$('home-player').disabled=!players.length;
+  if(!players.some(p=>p.id===choices[code]))choices[code]=(freeRoster?players[0]:quickCards?players.find(p=>p.cardSlot===(keeper?'G1':'L1-C'))??players[0]:players.find(p=>p.lastName==='McDavid')??players[0])?.id;
   $('home-player').innerHTML=players.length?players.map(p=>`<option value="${p.id}">#${esc(p.number??'–')} ${esc(p.name)} · ${esc(p.position)}</option>`).join(''):'<option>Loading roster…</option>';
-  if(choices[code]!=null)$('home-player').value=choices[code];$('start').disabled=!view||!roster||!rosterStore.get(TEAMS[away].short)||(dynastyEmbedded&&!dynasty);$('academy-start').disabled=$('start').disabled;
-  for(const side of ['home','away']){const team=TEAMS[side==='home'?home:away],r=rosterStore.get(team.short);$(side+'-roster').textContent=quickCards&&side==='home'?'20 slots · My cards':r?`${r.count} players · Roster`:'View roster';}
+  if(choices[code]!=null)$('home-player').value=choices[code];const selected=players.find(p=>p.id===choices[code]);if($('starter-photo'))$('starter-photo').innerHTML=selected?photoMarkup(selected)+'<span>'+esc(selected.name)+' · #'+esc(selected.number??'–')+'</span>':'';lineupUI?.indicator();$('start').disabled=!view||!roster||!rosterStore.get(TEAMS[away].short)||(dynastyEmbedded&&!dynasty);$('academy-start').disabled=$('start').disabled;
+  for(const side of ['home','away']){const team=TEAMS[side==='home'?home:away],r=rosterStore.get(team.short);$(side+'-roster').textContent=freeRoster&&side==='home'?'20 players · My lineup':r?`${r.count} players · Roster`:'View roster';}
 }
 function applyRosterPreview(){
   if(!['menu','intro'].includes(game.mode)||(intro&&intro.kind==='match'))return;const h=rosterStore.get(TEAMS[home].short),a=rosterStore.get(TEAMS[away].short);if(!h||!a)return;
-  const signature=[dynasty?.token,quickCards?.map(p=>p._cid||p.slot).join(','),JSON.stringify(expansion?.club()),h.team,h.fetchedAt,a.team,a.fetchedAt,chosenSkaters[h.team],chosenGoalies[h.team]].join('|');if(signature===rosterSignature)return;rosterSignature=signature;const mode=game.mode;game.rosters=dynasty?dxSources(h,a):[quickCards?quickHome(h):expansion?.club().enabled?customizeRoster(expansion.homeRoster(h.players,expansion.club()),expansion.club()):h.players,a.players];Object.assign(game.settings,{homeSkater:chosenSkaters[h.team],homeGoalie:chosenGoalies[h.team]});game.setupPlayers();game.faceoff(false);game.mode=mode;
+  const freeRoster=lineupUI?.current();const signature=[freeRoster?.map(p=>p.id).join(','),dynasty?.token,quickCards?.map(p=>p._cid||p.slot).join(','),JSON.stringify(expansion?.club()),h.team,h.fetchedAt,a.team,a.fetchedAt,chosenSkaters[h.team],chosenGoalies[h.team]].join('|');if(signature===rosterSignature)return;rosterSignature=signature;const mode=game.mode;game.rosters=dynasty?dxSources(h,a):[freeRoster||(expansion?.club().enabled?customizeRoster(expansion.homeRoster(h.players,expansion.club()),expansion.club()):h.players),a.players];Object.assign(game.settings,{homeSkater:chosenSkaters[h.team],homeGoalie:chosenGoalies[h.team]});game.setupPlayers();game.faceoff(false);game.mode=mode;
 }
 function onRosterChange(status){
   $('roster-status').textContent=status.syncing?`Syncing ${status.done}/32 · ${status.players} players loaded`:status.failures.length?`${status.teams}/32 teams · ${status.players} players · ${status.failures.length} using saved rosters`:`${status.teams}/32 teams · ${status.players} players · Published roster ${status.oldest?new Date(status.oldest).toLocaleString():''}`;
   $('sync-now').disabled=status.syncing;$('sync-now').textContent=status.syncing?'SYNCING…':'SYNC';refreshPlayerPicker();applyRosterPreview();
 }
 function showRoster(teamCode=null,fromPause=false){
+ const lineup=game.mode==='menu'?lineupUI?.current():game.rosters[0]?.some(p=>p.lineupSlot)?game.rosters[0]:null;if(lineup&&teamCode===TEAMS[home].short){lineupUI.showActive(lineup,()=>{hideModal();if(fromPause)showPause();},game.mode==='menu');return;}
  if(quickCards&&teamCode===TEAMS[home].short){const close=()=>{hideModal();if(fromPause)showPause();};showModal('<div class="eyebrow">QUICK 3D · MY CARDS</div><h2>YOUR EXHIBITION LINEUP</h2><ul>'+quickCards.map(p=>'<li>'+esc(p.slot)+' · '+esc(p.name)+' · '+p.ovr+' OVR</li>').join('')+'</ul><button class="primary" id="quick-roster-done">DONE</button>',close);$('quick-roster-done').onclick=close;return;}
  if(dynasty){const side=teamCode===dynasty.awayCode?1:0;const close=()=>{hideModal();if(fromPause)showPause();};const rows=dxSources(rosterStore.get(TEAMS[home].short)||{players:[]},rosterStore.get(TEAMS[away].short)||{players:[]})[side].map(p=>'<li>'+esc(p.name)+' · '+esc(p.position)+'</li>').join('');showModal('<div class="eyebrow">SCHEDULED LINEUP</div><h2>'+esc(dynasty.teams[side])+'</h2><ul>'+rows+'</ul><button id="dx-roster-done" class="primary">DONE</button>',close);$('dx-roster-done').onclick=close;return;}
 
@@ -192,7 +195,7 @@ $('academy-start').onclick=startAcademy;$('academy-next').onclick=nextLesson;$('
 for(const [id,label] of CAMERAS){const option=document.createElement('option');option.value=id;option.textContent=label;$('camera-select').appendChild(option);}
 $('camera-select').onchange=e=>setCamera(e.target.value);$('track-toggle').onclick=toggleTrack;
 
-$('mode-skater').onclick=()=>setMode('skater');$('mode-goalie').onclick=()=>setMode('goalie');$('home-player').onchange=()=>{(playerMode==='goalie'?chosenGoalies:chosenSkaters)[TEAMS[home].short]=Number($('home-player').value);applyRosterPreview();};$('home-roster').onclick=()=>showRoster(TEAMS[home].short);$('away-roster').onclick=()=>showRoster(TEAMS[away].short);$('all-rosters').onclick=()=>showRoster();$('sync-now').onclick=()=>rosterStore.sync();$('replay-intro').onclick=()=>beginIntro('opening');$('skip-intro').onclick=finishIntro;$('intro-sound').onclick=async()=>{await audio.unlock();if(audio.muted)audio.toggle();audio.cinematic();$('intro-sound').textContent='SOUND ENABLED';};
+$('mode-skater').onclick=()=>setMode('skater');$('mode-goalie').onclick=()=>setMode('goalie');$('home-player').onchange=()=>{(playerMode==='goalie'?chosenGoalies:chosenSkaters)[TEAMS[home].short]=Number($('home-player').value);refreshPlayerPicker();applyRosterPreview();};$('home-roster').onclick=()=>showRoster(TEAMS[home].short);$('away-roster').onclick=()=>showRoster(TEAMS[away].short);$('all-rosters').onclick=()=>showRoster();$('sync-now').onclick=()=>rosterStore.sync();$('replay-intro').onclick=()=>beginIntro('opening');$('skip-intro').onclick=finishIntro;$('intro-sound').onclick=async()=>{await audio.unlock();if(audio.muted)audio.toggle();audio.cinematic();$('intro-sound').textContent='SOUND ENABLED';};
 $('start').onclick=start;$('pause').onclick=showPause;$('how-to').onclick=showControls;$('help-game').onclick=showControls;$('camera').onclick=cameraToggle;
 $('sound').addEventListener('click',()=>{if(anthemPlayer)queueMicrotask(()=>anthemPlayer.volume=audio.muted?0:.7);});
 $('sound').onclick=()=>{const first=!audio.ctx;audio.unlock().catch(()=>{});const muted=first?audio.muted:audio.toggle();$('sound').classList.toggle('muted',muted);$('sound').setAttribute('aria-label',muted?'Unmute audio':'Mute audio');$('sound').title=muted?'Sound off':'Sound on';};
@@ -364,6 +367,8 @@ function frame(t){const dt=Math.min((t-(rafLast||t))/1000,.05);rafLast=t;accumul
 }
 const expansionAPI={previewCeremony:()=>anthemPrelude(true),game,audio,rosterStore,refreshClub,controlLabel:(mode,action)=>keyLabel(controls.maps[mode][action]||action),showModal,hideModal,toast,start,setMode,returnToMenu,showIntermission,has3D:()=>!!view&&!view.fallback,refreshView:()=>view?.rebuildPlayers(),impact:(x,z)=>view?.decor?.impact(x,z),passKey:()=>keyLabel(controls.maps.skater.pass),setTeams:(h,a)=>{if(dynastyEmbedded)return;$('home-team').value=h;$('away-team').value=a;updateTeams();}};
 $('arena-studio').onclick=()=>openArena({...expansionAPI,club:()=>expansion.club(),saveStudio:studio=>{const club=expansion.club();club.studio=studio;expansionAPI.onClubSaved(club);expansion.setClub(club);}});
+lineupUI=installLineup({...expansionAPI,teams:TEAMS,homeCode:()=>TEAMS[home].short,onLineupChange:()=>{rosterSignature='';const active=lineupUI?.current(),code=TEAMS[home].short;if(active){chosenSkaters[code]=active[0].id;chosenGoalies[code]=active.find(p=>p.lineupSlot==='G1').id;}refreshPlayerPicker();applyRosterPreview();view?.rebuildPlayers();}}); 
+expansionAPI.openLineup=()=>lineupUI.open();
 expansion=installStandalone(expansionAPI,installElite(expansionAPI,installExpansion(expansionAPI)));
 refreshClub();
 document.querySelector('.topbar .wordmark').onclick=e=>{e.preventDefault();saveAndReturnMain();};
@@ -386,6 +391,7 @@ if(document.modelContext?.registerTool){
 
 setInterval(()=>{if(!document.hidden)void rosterStore.sync();},15*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-Date.parse(rosterStore.lastAttempt??0)>15*60*1000)void rosterStore.sync();});
+
 
 
 
