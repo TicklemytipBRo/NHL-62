@@ -7,7 +7,7 @@ import {buildAthlete,animateAthlete,buildViewmodel,updateViewmodel,buildCrowd,an
 import {ArenaDetail} from './arena-detail.mjs?v=rink27';
 import {teamPresentation,teamPack} from './team-builder.mjs?v=rink27';
 import * as THREE from './vendor/three.module.js';
-import { TEAMS, clamp } from './engine.mjs?v=rink27';
+import { TEAMS, clamp } from './engine.mjs?v=hellot1';
 const UP=new THREE.Vector3(0,1,0);
 export class RinkRenderer {
   constructor(container,game){
@@ -236,6 +236,7 @@ export class RinkRenderer {
     mascotTick(this,g);this.decor.render(dt);score(this);animateCrowd(this);if(this.quality!=='performance'&&(first||Math.floor(this.visualTime*30)%2===0))drawReflection(this);this.renderer.render(this.scene,this.camera);
   }
 }
+
 
 
 
