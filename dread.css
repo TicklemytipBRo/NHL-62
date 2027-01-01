@@ -1,0 +1,18 @@
+/* Dark, original masked-goalie reveal. No strobing or flashing lights. */
+.dread-loss{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,0);display:grid;place-items:center;isolation:isolate;transition:background 2.4s ease;overflow:hidden;pointer-events:auto;font-family:system-ui,sans-serif}
+.dread-loss.black{background:#000}
+.dread-message{position:absolute;max-width:90vw;color:#d3d3d3;font-weight:500;font-size:clamp(20px,3.5vw,42px);letter-spacing:.07em;text-align:center;opacity:0;transition:opacity 1.25s ease}
+.dread-loss.message .dread-message{opacity:1}
+.dread-skip{z-index:2;position:absolute;bottom:24px;right:24px;background:#151515a0;color:#aaa;border:1px solid #333;border-radius:4px;padding:9px 15px;font-size:12px;cursor:pointer}
+.dread-mask{position:absolute;inset:0;opacity:0;display:grid;place-items:center;background:radial-gradient(ellipse,#43090a 0%,#130203 45%,#000 75%);pointer-events:none}
+.dread-loss.scare .dread-message{opacity:0;transition:none}
+.dread-loss.scare .dread-mask{opacity:1;animation:dread-lunge .35s cubic-bezier(.16,.9,.4,1) forwards}
+.dread-head{width:min(64vh,75vw);aspect-ratio:.76;border:5px solid #1a1717;background:radial-gradient(ellipse at 48% 20%,#c1c4b8 0%,#77786e 31%,#36352d 60%,#161515 82%);border-radius:48% 48% 37% 37% / 45% 45% 56% 56%;position:relative;box-shadow:0 0 80px 10px #000,inset 0 -20px 65px #000;transform:rotate(-5deg)}
+.dread-eye{position:absolute;top:33%;width:32%;height:18%;background:#000;border-radius:45% 45% 40% 40%;box-shadow:inset 0 0 15px #000;transform:rotate(11deg)}.dread-eye.right{right:11%;transform:rotate(-11deg)}.dread-eye.left{left:11%}.dread-eye:after{content:'';position:absolute;left:48%;top:45%;width:11%;aspect-ratio:1;background:#d8decc;border-radius:50%;box-shadow:0 0 11px 4px #bfc9b8}
+.dread-nose{position:absolute;top:43%;left:42%;width:16%;height:25%;background:linear-gradient(90deg,#555,#a4a196,#292822);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.dread-mouth{position:absolute;left:25%;width:50%;top:62%;height:27%;background:#090807;border-radius:50% 50% 42% 42%;border:5px solid #232019;box-shadow:inset 0 0 16px #000}
+.dread-mouth:before{content:'';position:absolute;inset:3% 7% 55%;background:repeating-linear-gradient(90deg,#8d8973 0 12%,#181611 12% 15%);border-radius:50% 50% 18% 18%}
+.dread-vent{position:absolute;top:57%;width:6%;aspect-ratio:1;background:#201c18;border-radius:50%}.dread-vent.v1{left:16%}.dread-vent.v2{right:16%}
+@keyframes dread-lunge{from{transform:scale(.65)}to{transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.dread-loss,.dread-message{transition:none}.dread-loss.scare .dread-mask{animation:none}}
+.dread-warning{color:#ffad9e;background:#431719a8;border:1px solid #a14b43;border-radius:7px;padding:9px 12px;font-size:12px;line-height:1.4;margin:9px 0}.dread-warning[hidden]{display:none}

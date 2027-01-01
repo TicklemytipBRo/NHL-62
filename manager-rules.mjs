@@ -12,7 +12,7 @@ export function withManagerRules(Base){
    this.emit('reviewoffer',{team,kind,detail});
   }
   goal(team){
-   if(!this.settings.manager||this.mode!=='play')return super.goal(team);
+   if(!this.settings.manager||this.mode!=='play'||this.settings.difficulty==='pleasedont')return super.goal(team);
    this.beginReview('goal',team,this.players[this.puck.lastOwner]?.name||'Goal on ice');
   }
   resolvePendingHit(){
@@ -22,7 +22,7 @@ export function withManagerRules(Base){
   physicalHit(p,victim,approach){
    super.physicalHit(p,victim,approach);
    // In the AI-only game, a real off-puck collision can also be called.
-   if(this.settings.manager&&this.mode==='play'&&!this.pendingHit&&this.elapsed-this.managerPenaltyAt>12&&this.penalties.filter(n=>n.team===p.team).length<2&&Math.hypot(victim.x-this.puck.x,victim.z-this.puck.z)>5&&this.random()<.13){
+   if(this.settings.manager&&this.settings.difficulty!=='pleasedont'&&this.mode==='play'&&!this.pendingHit&&this.elapsed-this.managerPenaltyAt>12&&this.penalties.filter(n=>n.team===p.team).length<2&&Math.hypot(victim.x-this.puck.x,victim.z-this.puck.z)>5&&this.random()<.13){
     this.pendingHit={p,zone:{x:p.team===0?-36:36,z:p.z>=0?12:-12}};this.managerPenaltyAt=this.elapsed;
    }
   }
@@ -54,3 +54,4 @@ export function withManagerRules(Base){
   }
  };
 }
+

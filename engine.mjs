@@ -1,6 +1,6 @@
-import {aiIntensity,attacking} from './team-ai.mjs?v=winblade2';
-import {resetTactics,updateTactics,tacticalAI,beginDraw,drawBlade} from './tactics.mjs?v=winblade2';
-import {ICE,bladeTarget,setBlade,skating,bodyContacts,stepPuck,stickContacts} from './physics.mjs?v=winblade2';
+import {aiIntensity,attacking} from './team-ai.mjs?v=dread1';
+import {resetTactics,updateTactics,tacticalAI,beginDraw,drawBlade} from './tactics.mjs?v=dread1';
+import {ICE,bladeTarget,setBlade,skating,bodyContacts,stepPuck,stickContacts} from './physics.mjs?v=dread1';
 import {cardFactor} from './dynasty-engine.mjs?v=rink27';
 import { TEAMS } from './teams.mjs?v=rink27';
 export { TEAMS };
@@ -82,7 +82,7 @@ export class HockeyGame {
   stickPoke(p=this.players[this.selected]){return this.shoot(.25,p);}
   check(p=this.players[this.selected]) {
     if(this.mode!=='play'||!p||p.cooldown>0||p.stun>0)return false;
-    const relentless=this.settings.difficulty==='nomercy'&&p.team===1&&!(this.remoteInput&&p.id===this.remotePlayer);const intensity=p.id===this.selected&&!this.onBench&&!this.shootout?.watch?1:aiIntensity(this,p.team,'defence');p.cooldown=(relentless?.32:.7)/intensity;p.action=.27;p.checkIntent=.42;p.vx+=p.fx*(relentless?6.5:4.8)*intensity;p.vz+=p.fz*(relentless?6.5:4.8)*intensity;
+    const nightmare=this.settings.difficulty==='pleasedont'&&p.team===1;const relentless=['nomercy','pleasedont'].includes(this.settings.difficulty)&&p.team===1&&!(this.remoteInput&&p.id===this.remotePlayer);const intensity=p.id===this.selected&&!this.onBench&&!this.shootout?.watch?1:aiIntensity(this,p.team,'defence');p.cooldown=(nightmare?.14:relentless?.32:.7)/intensity;p.action=.27;p.checkIntent=.42;p.vx+=p.fx*(nightmare?10:relentless?6.5:4.8)*intensity;p.vz+=p.fz*(nightmare?10:relentless?6.5:4.8)*intensity;
     // Any hit is resolved by contact and relative velocity.
     return false;
   }
@@ -139,8 +139,8 @@ export class HockeyGame {
   move(p,ax,az,dt,speed=16){
     speed*=cardFactor(p.ovr)*(1+(p.ovrBoost||0));const manual=p.id===this.selected&&!this.onBench,face=manual&&Number.isFinite(this.lastInput.lookYaw)?this.lastInput.lookYaw:null;
     if(face!==null&&ax*Math.cos(face)+az*Math.sin(face)<-.2)speed*=.73;
-    const eliteOpponent=this.settings.difficulty==='nomercy'&&p.team===1&&!(this.remoteInput&&p.id===this.remotePlayer);
-    skating(p,ax,az,dt,speed,manual&&this.lastInput.stop,face,eliteOpponent?1.8:1);
+    const eliteOpponent=['nomercy','pleasedont'].includes(this.settings.difficulty)&&p.team===1&&!(this.remoteInput&&p.id===this.remotePlayer);
+    skating(p,ax,az,dt,speed,manual&&this.lastInput.stop,face,eliteOpponent?(this.settings.difficulty==='pleasedont'?2.9:1.8):1);
     this.bounds(p,.92,.17);
     const x=Math.abs(p.x),z=Math.abs(p.z);
     if(x>ICE.goalX-.65&&x<ICE.goalX+ICE.goalDepth+.6&&z<ICE.goalHalf+.65){
@@ -160,7 +160,7 @@ export class HockeyGame {
     }
   }
   ai(p,dt){
-    const dir=p.team===0?1:-1,k=this.puck,skill=({rookie:.78,pro:1,allstar:1.18,hell:1.34,nomercy:2.05}[this.settings.difficulty]||1)*aiIntensity(this,p.team,p.goalie?'goalie':attacking(this,p.team)?'offence':'defence');
+    const dir=p.team===0?1:-1,k=this.puck,skill=({rookie:.78,pro:1,allstar:1.18,hell:1.34,nomercy:2.05,pleasedont:p.team===1?3.2:2.05}[this.settings.difficulty]||1)*aiIntensity(this,p.team,p.goalie?'goalie':attacking(this,p.team)?'offence':'defence');
     if(p.goalie){this.goalie(p,dt,skill);return;}
     if(tacticalAI(this,p,dt))return;
     const mates=this.players.filter(q=>q.active!==false&&q.team===p.team&&!q.goalie).sort((a,b)=>distance(a,k)-distance(b,k));
@@ -274,7 +274,7 @@ export class HockeyGame {
     const sprint=this.settings.playerMode!=='goalie'&&!!input.sprint&&this.stamina>.04&&Math.hypot(input.x??0,input.z??0)>.2;
     const moving=Math.hypot(input.x||0,input.z||0)>.05||controlled.slide>0||input.recenter||Math.hypot(controlled.vx,controlled.vz)>.6;
     this.stamina=clamp(this.stamina+(sprint?-.27:moving?(controlled.goalie?-.055:0):.31)*dt,0,1);
-    if(['hell','nomercy'].includes(this.settings.difficulty)&&this.opponentRead&&Math.abs(controlled.vx)>8&&controlled.team===0){this.opponentRead.rush+=dt;this.opponentRead[controlled.z<0?'left':'right']+=dt*.17;}
+    if(['hell','nomercy','pleasedont'].includes(this.settings.difficulty)&&this.opponentRead&&Math.abs(controlled.vx)>8&&controlled.team===0){this.opponentRead.rush+=dt;this.opponentRead[controlled.z<0?'left':'right']+=dt*.17;}
     if(this.draw)this.charge=0;
     else if(input.shoot)this.charge=clamp(this.charge+dt*.95,0,1);
     else if(this.charge>0){this.shoot(this.charge,controlled);this.charge=0;}

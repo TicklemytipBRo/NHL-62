@@ -1,13 +1,13 @@
 import {installOfficials} from './officials.mjs?v=rink27';
 import {mascotTick} from './mascot.mjs?v=rink27';
-import {ICE} from './physics.mjs?v=winblade2';
+import {ICE} from './physics.mjs?v=dread1';
 import {net,decorate,score} from './studio.mjs?v=rink27';
 import {screenPuckIndicator} from './stick-control.mjs?v=rink27';
 import {buildAthlete,animateAthlete,buildViewmodel,updateViewmodel,buildCrowd,animateCrowd,setupReflection,drawReflection} from './visual-x.mjs?v=rink27';
 import {ArenaDetail} from './arena-detail.mjs?v=rink27';
 import {teamPresentation,teamPack} from './team-builder.mjs?v=rink27';
 import * as THREE from './vendor/three.module.js';
-import { TEAMS, clamp } from './engine.mjs?v=winblade2';
+import { TEAMS, clamp } from './engine.mjs?v=dread1';
 const UP=new THREE.Vector3(0,1,0);
 export class RinkRenderer {
   constructor(container,game){

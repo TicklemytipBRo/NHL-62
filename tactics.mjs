@@ -1,7 +1,7 @@
-import {aiIntensity,attacking} from './team-ai.mjs?v=winblade2';
+import {aiIntensity,attacking} from './team-ai.mjs?v=dread1';
 // Team decisions are deliberately slower than the physics tick. A plan changes
 // with the play, not on every frame. All puck movement still comes from contact.
-import {ICE,clamp,bladeTarget} from './physics.mjs?v=winblade2';
+import {ICE,clamp,bladeTarget} from './physics.mjs?v=dread1';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const dirOf=t=>t===0?1:-1;
 const unit=(x,z)=>{const m=Math.hypot(x,z)||1;return {x:x/m,z:z/m};};
@@ -12,9 +12,10 @@ const speed=k=>Math.hypot(k.vx,k.vz);
 const attackPart=(g,t)=>attacking(g,t)?'offence':'defence';
 const manual=(g,p)=>p.id===g.selected&&!g.onBench&&!g.shootout?.watch||!!g.remoteInput&&p.id===g.remotePlayer;
 const skaters=(g,t)=>g.players.filter(p=>p.team===t&&!p.goalie&&p.active!==false);
-const noMercy=(g,t)=>g.settings.difficulty==='nomercy';
-const isHell=(g,t)=>['hell','nomercy'].includes(g.settings.difficulty);
-const difficulty=(g,t)=>({rookie:.81,pro:1,allstar:1.13,hell:1.34,nomercy:2.05}[g.settings.difficulty]||1)*aiIntensity(g,t,attacking(g,t)?'offence':'defence');
+const noMercy=(g,t)=>['nomercy','pleasedont'].includes(g.settings.difficulty);
+const dread=(g,t)=>g.settings.difficulty==='pleasedont'&&t===1;
+const isHell=(g,t)=>['hell','nomercy','pleasedont'].includes(g.settings.difficulty);
+const difficulty=(g,t)=>({rookie:.81,pro:1,allstar:1.13,hell:1.34,nomercy:2.05,pleasedont:t===1?3.2:2.05}[g.settings.difficulty]||1)*aiIntensity(g,t,attacking(g,t)?'offence':'defence');
 // Estimate a reachable interception rather than blindly chasing the last puck position.
 function interceptTime(p,k,top=20){let best=1.12;for(let t=.08;t<=1.13;t+=.08){const target=rink(k.x+k.vx*t,k.z+k.vz*t),px=p.x+p.vx*Math.min(t,.25),pz=p.z+p.vz*Math.min(t,.25);if(Math.hypot(target.x-px,target.z-pz)<top*t+2.5){best=t;break;}}return best;}
 function laneScore(a,b,opponents){const length=dist(a,b),travel=clamp(length/38,.10,1.15);const predicted=opponents.map(q=>({...q,x:q.x+(q.vx||0)*travel*.48,z:q.z+(q.vz||0)*travel*.48}));return Math.min(clearance(a,b,opponents),clearance(a,b,predicted));}
@@ -53,7 +54,7 @@ export function updateTactics(g,dt){
   }
   const lead=clamp(speed(k)*.017,.12,.60),target=rink(k.x+k.vx*lead,k.z+k.vz*lead);
   if(state.time<=0||state.pursuer!==null&&!candidates.some(p=>p.id===state.pursuer)){
-   state.time=(mercy?.004+random(g)*.008:hell?.028+random(g)*.030:.22+random(g)*.22)/aiIntensity(g,team,attacking(g,team)?'offence':'defence');
+   state.time=(dread(g,team)?.002+random(g)*.003:mercy?.004+random(g)*.008:hell?.028+random(g)*.030:.22+random(g)*.22)/aiIntensity(g,team,attacking(g,team)?'offence':'defence');
    // Retain the current forechecker briefly instead of swapping at every tick.
    const ranked=candidates.map(p=>({p,cost:(hell?interceptTime(p,k,mercy?37:20)*17+dist(p,target)*.20:dist(p,target))-(p.id===state.pursuer?(mercy?1.1:3.4):0)+(p.slot>=3&&k.x*d>9?4.5:0)-(p.ovr||80)*.025-(k.passTarget===p.id&&k.lastTeam===team?7:0)}));
    ranked.sort((a,b)=>a.cost-b.cost);
@@ -80,7 +81,7 @@ export function choosePlay(g,p,state){
   if(length<6||length>35||ahead<-16)continue;
   const lead=rink(q.x+q.vx*.22,q.z+q.vz*.22);
   // Don't intentionally lead a teammate already offside across the blue line.
-  if(x<22&&lead.x*d>22)continue;
+  if(g.settings.difficulty!=='pleasedont'&&x<22&&lead.x*d>22)continue;
   const gap=clearance(k,lead,enemy);
   options.push({kind:'pass',...lead,to:q.id,weight:(ahead>0?3.0:1.7)*(gap>2?1.65:gap>.9?.7:.13)*(pressure?1.25:1)*(x>29&&Math.abs(k.z)<13?.58:1)});
  }
@@ -128,14 +129,14 @@ function chase(g,p,dt,state,skill){
   p.aiReceive=false;
   // Read the puck during the wind-up, then commit to a fixed swing path.
   // This makes a moving pass playable, but still allows an opponent to disrupt it.
-  const aggression=aiIntensity(g,p.team,attacking(g,p.team)?'offence':'defence');const windup=(mercy?.022:hell?.048:.085)/aggression;if(t<windup){anchor.x=k.x+k.vx*.042;anchor.z=k.z+k.vz*.042;}
+  const aggression=aiIntensity(g,p.team,attacking(g,p.team)?'offence':'defence');const windup=(dread(g,p.team)?.012:mercy?.022:hell?.048:.085)/aggression;if(t<windup){anchor.x=k.x+k.vx*.042;anchor.z=k.z+k.vz*.042;}
   const duration=(kind==='carry'?.25:kind==='pass'||kind==='cycle'?.17:.12)*(mercy?.68:hell?.90:1);
   const start=kind==='carry'?.58:.91,end=kind==='carry'?.72:1.78;
   const progress=clamp((t-windup)/duration,0,1),at=lerp(-start,end,progress);
   const yaw=Math.atan2(n.z,n.x);
   g.move(p,0,0,dt,0);p.vx*=Math.exp(-dt*6);p.vz*=Math.exp(-dt*6);p.fx=n.x;p.fz=n.z;
   p.aiBlade=worldBlade(p,anchor.x+n.x*at,anchor.z+n.z*at,yaw+Math.PI/2,kind==='shot'?stroke.pitch:0);
-  p.aiSpeed=(kind==='carry'?15:kind==='pass'||kind==='cycle'?25:34)*(mercy?1.70:hell?1.30:1)*aggression;
+  p.aiSpeed=(kind==='carry'?15:kind==='pass'||kind==='cycle'?25:34)*(dread(g,p.team)?2.25:mercy?1.70:hell?1.30:1)*aggression;
   if(t>windup+duration+.10||dist(p,k)>8){p.aiStroke=null;p.aiPlay=null;p.cooldown=Math.max(p.cooldown,(mercy?.025:hell?.09:.20)+random(g)*(mercy?.025:hell?.06:.14));}
   return;
  }
@@ -151,7 +152,7 @@ function chase(g,p,dt,state,skill){
  const gap=dist(p,behind),yaw=Math.atan2(n.z,n.x);
  const side=(k.z-p.z)*n.x-(k.x-p.x)*n.z,front=(k.x-p.x)*n.x+(k.z-p.z)*n.z;
  g.move(p,behind.x-p.x,behind.z-p.z,dt,Math.min(18.3*skill,gap*3.8+.4));
- p.fx=n.x;p.fz=n.z;p.aiSpeed=(mercy?43:hell?23:18)*aiIntensity(g,p.team,attacking(g,p.team)?'offence':'defence');p.aiReceive=true;
+ p.fx=n.x;p.fz=n.z;p.aiSpeed=(dread(g,p.team)?65:mercy?43:hell?23:18)*aiIntensity(g,p.team,attacking(g,p.team)?'offence':'defence');p.aiReceive=true;
  // First position the blade short of the puck, then perform a timed stroke.
  const preload=rink(k.x-n.x*.90,k.z-n.z*.90);
  p.aiBlade=worldBlade(p,preload.x,preload.z,yaw+Math.PI/2,0);
@@ -170,7 +171,7 @@ export function tacticalAI(g,p,dt){
  const k=g.puck,d=dirOf(p.team),skill=difficulty(g,p.team),hell=isHell(g,p.team),mercy=noMercy(g,p.team);
  if(p.stun>.1){p.aiReceive=false;g.move(p,0,0,dt,0);return true;}
  if(p.id===state.pursuer||p.aiStroke||(mercy&&!state.attack&&p.id===state.support&&dist(p,k)<7.5&&dist(g.players[state.pursuer]||p,k)>4.8)){p.aiRole='pursuer';chase(g,p,dt,state,skill);return true;}
- p.aiPlay=null;p.aiKind=null;p.aiSpeed=(mercy?28:13)*aiIntensity(g,p.team,attackPart(g,p.team));p.aiReceive=true;
+ p.aiPlay=null;p.aiKind=null;p.aiSpeed=(dread(g,p.team)?45:mercy?28:13)*aiIntensity(g,p.team,attackPart(g,p.team));p.aiReceive=true;
  const attack=state.attack,x=k.x*d,lanes=[0,-15,15,-10,10];
  const wing=p.slot===1?-1:p.slot===2?1:(p.slot%2?-1:1);
  let tx,tz;
@@ -189,7 +190,7 @@ export function tacticalAI(g,p,dt){
   else if(attack&&p.slot<3&&p.id!==state.support){p.aiRole=x>38?'rebound threat':'scoring outlet';tx=k.x+d*(x>38?3:x>30?7:15);tz=wing*(x>38?5.5:x>27?9:14);}
  }
  // Tag up at the offensive blue line before entering: no repeated automatic offside.
- if(x<=22.35)tx=Math.min(tx*d,20.3)*d;
+ if(g.settings.difficulty!=='pleasedont'&&x<=22.35)tx=Math.min(tx*d,20.3)*d;
  if(attack&&x>22.35&&p.slot>=3)tx=Math.max(tx*d,24)*d;
  const target=rink(clamp(tx,-46,46),clamp(tz,-23,23)),gap=dist(p,target);
  g.move(p,target.x-p.x,target.z-p.z,dt,Math.min(14.8*skill,gap*(mercy?4.7:hell?3.3:2.7)));
