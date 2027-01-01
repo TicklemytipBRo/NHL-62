@@ -5,28 +5,31 @@
   <meta name="theme-color" content="#080f1a"><meta name="description" content="Take the ice in RINK 26. Play a 3D arcade hockey match with skating, passing, charged shots, checks, and computer opponents, all 32 NHL teams, live rosters, and a dedicated goalie mode.">
   <title>RINK 26 — NHL Hockey</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23080f1a'/%3E%3Cpath d='M18 12v31q0 6 6 6h24v-9H28V12' fill='%23cefa54'/%3E%3Cellipse cx='44' cy='29' rx='10' ry='5' fill='white'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./style.css?v=booth-8a">
+  <link rel="stylesheet" href="./style.css?v=rink27">
+<link rel="stylesheet" href="arena-x.css?v=rink27">
+<link rel="stylesheet" href="season.css?v=rink27">
 </head>
 <body>
   <main id="app">
     <div id="rink" aria-label="3D hockey rink"></div>
     <div class="vignette"></div>
-    <header class="topbar"><a class="wordmark" href="./" aria-label="RINK 26 home">RINK<span>26</span><i></i></a><div class="edition">VERY BAD GAMES <span>/</span> HOCKEY</div><div class="top-actions"><button id="sound" class="icon-button" aria-label="Mute audio" title="Sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="waves" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></button><button id="fullscreen" class="icon-button" aria-label="Toggle fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button><button id="pause" class="icon-button hidden" aria-label="Pause match" title="Pause (Esc)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button></div></header>
+    <header class="topbar"><a class="wordmark" href="./" aria-label="RINK 26 home">RINK<span>26</span><i></i></a><div class="edition">RINK 26 <span>/</span> HOCKEY</div><div class="top-actions"><button class="secondary" id="save-return-main" title="Save setup and return to the RINK 26 menu" style="font-size:11px;white-space:normal;max-width:150px;padding:7px 10px;line-height:1.1">SAVE &amp; RETURN</button><button id="sound" class="icon-button" aria-label="Mute audio" title="Sound on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path class="waves" d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg></button><button id="fullscreen" class="icon-button" aria-label="Toggle fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button><button id="pause" class="icon-button hidden" aria-label="Pause match" title="Pause (Esc)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg></button></div></header>
     <section id="menu" class="menu">
-      <div class="menu-heading"><div class="eyebrow"><span class="live-dash"></span> 32 NHL TEAMS / DAILY ROSTERS</div><h1>TAKE<br>THE <em>ICE.</em></h1><p>Every team. Every shift. Your ice.</p></div>
+      <div class="menu-heading"><div class="eyebrow"><span class="live-dash"></span> 32 NHL TEAMS / NHL ROSTERS</div><h1>TAKE<br>THE <em>ICE.</em></h1><p>Every team. Every shift. Your ice.</p></div>
       <div class="match-card">
-        <div class="card-header"><span>QUICK MATCH</span><span class="pill">NHL EDITION</span></div><div class="mode-toggle" role="group" aria-label="Play mode"><button id="mode-skater" class="active" aria-pressed="true">SKATER MODE</button><button id="mode-goalie" aria-pressed="false">GOALIE MODE</button></div><p id="mode-description">Control your skaters. Build the play.</p>
+        <div style="display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap">
+<button class="secondary" style="flex:auto" id="save-match">SAVE SETUP</button></div><div class="card-header"><span>QUICK MATCH</span><span class="pill">NHL EDITION</span></div><div class="mode-toggle" role="group" aria-label="Play mode"><button id="mode-skater" class="active" aria-pressed="true">SKATER MODE</button><button id="mode-goalie" aria-pressed="false">GOALIE MODE</button></div><p id="mode-description">Control your skaters. Build the play.</p>
         <div class="matchup">
           <div class="team-pick"><label for="home-team">YOUR TEAM</label><div class="team-badge" id="home-badge"><img src="./logos/EDM.svg" alt="Edmonton Oilers logo"></div><select id="home-team" aria-label="Your team"></select><small id="home-name"></small><button id="home-roster" class="roster-link">View roster</button></div>
           <span class="versus">VS</span>
           <div class="team-pick away"><label for="away-team">OPPONENT</label><div class="team-badge" id="away-badge"><img src="./logos/CGY.svg" alt="Calgary Flames logo"></div><select id="away-team" aria-label="Opponent team"></select><small id="away-name"></small><button id="away-roster" class="roster-link">View roster</button></div>
         </div>
-        <label class="player-select"><span id="player-select-label">STARTING SKATER</span><select id="home-player" aria-label="Choose your starting player"><option>Loading roster…</option></select></label><div class="settings"><label>DIFFICULTY<select id="difficulty"><option value="rookie">Rookie</option><option value="pro" selected>Pro</option><option value="allstar">All-Star</option></select></label><label>PERIOD LENGTH<select id="period-length"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select></label></div>
-        <button id="start" class="primary" disabled>DROP THE PUCK <svg viewBox="0 0 24 24" fill="currentColor"><path d="m9 5 11 7-11 7Z"/></svg></button>
-        <div class="card-note"><span id="mode-note">YOU ATTACK RIGHT</span><span>3 PERIODS + OVERTIME</span></div><div class="sync-summary"><button id="all-rosters">NHL PLAYER DIRECTORY</button><button id="sync-now">SYNC</button><span id="roster-status" aria-live="polite">Loading all 32 rosters…</span></div>
+        <label class="player-select"><span id="player-select-label">STARTING SKATER</span><select id="home-player" aria-label="Choose your starting player"><option>Loading roster…</option></select></label><div class="settings"><label>DIFFICULTY<select id="difficulty"><option value="rookie">Rookie</option><option value="pro" selected>Pro</option><option value="allstar">All-Star</option><option value="hell">HELL · Expert AI</option><option value="nomercy">NO MERCY · Extreme AI</option></select></label><label>PERIOD LENGTH<select id="period-length"><option value="60">1 minute</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select></label></div>
+        <button class="secondary" id="arena-studio" style="width:100%;margin:8px 0">ARENA CUSTOMIZER</button><button id="start" class="primary" disabled>DROP THE PUCK <svg viewBox="0 0 24 24" fill="currentColor"><path d="m9 5 11 7-11 7Z"/></svg></button>
+        <div class="academy-entry"><label for="academy-role">MOUSE SKILLS ACADEMY</label><select id="academy-role"><option value="skater">Skater tutorial</option><option value="goalie">Goalie tutorial</option><option value="skater-free">Free skate &amp; shooting</option><option value="goalie-free">Free goalie practice</option></select><button id="academy-start" class="secondary" disabled>START PRACTICE</button></div><div class="card-note"><span id="mode-note">YOU ATTACK RIGHT</span><span>3 PERIODS + OVERTIME</span></div><div class="sync-summary"><button id="all-rosters">NHL PLAYER DIRECTORY</button><button id="sync-now">SYNC</button><span id="roster-status" aria-live="polite">Loading all 32 rosters…</span></div>
       </div>
       <div class="menu-links"><button class="controls-link" id="how-to">Customize controls <span>?</span></button><button class="controls-link" id="replay-intro">Replay intro <span>▶</span></button></div>
-      <div class="menu-footer"><span>UPDATE 5 / ICE & COINS</span><span>UNOFFICIAL FAN GAME · NHL ROSTER DATA</span></div>
+      <div class="menu-footer"><span>RINK 26 / STANDALONE</span><span>UNOFFICIAL FAN GAME · NHL ROSTER DATA</span></div>
     </section>
     <section id="hud" class="hidden" aria-label="Match scoreboard">
       <div class="scoreboard"><div class="score-team home-score"><span class="score-abbr" id="home-abbr">EDM</span><strong id="home-score">0</strong></div><div class="score-clock"><span id="period-label">1ST</span><b id="clock">1:00</b></div><div class="score-team away-score"><strong id="away-score">0</strong><span class="score-abbr" id="away-abbr">CGY</span></div></div>
@@ -34,7 +37,7 @@
       <div id="callout" class="callout hidden" aria-live="polite"><span id="callout-kicker"></span><strong id="callout-title"></strong><p id="callout-detail"></p></div>
       <div class="player-hud"><div class="player-role" id="player-role">C</div><div><div class="player-title"><b id="player-number">#29</b><strong id="player-name"></strong><span id="possession">GET THE PUCK</span></div><div class="stamina"><i id="stamina-bar"></i></div></div></div>
       <div class="shot-hud hidden" id="shot-hud"><span>SHOT POWER</span><div><i id="power-bar"></i></div><small id="shot-release-hint">Release SPACE to shoot</small></div>
-      <div class="bottom-actions"><button id="camera">CAMERA <span>Broadcast</span></button><button id="help-game">CONTROLS <kbd>?</kbd></button></div>
+      <div id="dxReticle" aria-hidden="true"><i></i></div><div class="dx-mouse-hint">Mouse: reach / sweep · Middle drag: lift / twist · Ctrl drag: lift / sweep · Scroll: tilt · Ctrl scroll: toe · Right drag: look</div><div id="puck-beacon" class="hidden"><i></i><span>PUCK</span></div><div id="stick-status"><small id="blade-degrees"></small><b id="stick-label">STICK CONTROL</b><div class="stick-grid"><i id="stick-point"></i></div></div><div id="academy-panel" class="hidden"><small id="academy-counter"></small><h3 id="academy-title"></h3><p id="academy-detail"></p><div class="academy-buttons"><button id="academy-next" disabled>NEXT</button><button id="academy-retry">RETRY</button><button id="academy-skip">SKIP</button><button id="academy-exit">EXIT</button></div></div><div class="bottom-actions"><select id="camera-select" aria-label="Camera angle"></select><button id="track-toggle" aria-pressed="false">PUCK FOLLOW: OFF</button><button id="camera">CAMERA <span>Broadcast</span></button><button id="help-game">CONTROLS <kbd>?</kbd></button></div>
       <div class="keyboard-hints" id="key-hints"><span><kbd>W A S D</kbd> Skate</span><span><kbd>SPACE</kbd> Hold to shoot</span><span><kbd>X</kbd> Pass</span><span><kbd>E</kbd> Check</span><span><kbd>Q</kbd> Switch</span><span><kbd>SHIFT</kbd> Sprint</span></div>
     </section>
     <div id="touch-controls" class="hidden"><div id="joystick" aria-label="Drag to skate"><div id="joystick-knob"></div><span>SKATE</span></div><div class="touch-buttons"><button data-touch="switch" class="touch-small">SWITCH</button><button data-touch="sprint" class="touch-small">SPRINT</button><button data-touch="check">CHECK</button><button data-touch="pass">PASS</button><button data-touch="shoot" class="touch-shot">SHOOT</button></div></div>
@@ -48,6 +51,58 @@
     <div id="loading"><div class="wordmark">RINK<span>26</span></div><span>PREPARING THE ICE</span><i></i></div>
     <noscript>This game needs JavaScript enabled to run.</noscript>
   </main>
-  <script type="module" src="./bootstrap.mjs?v=booth-8"></script>
-</body>
+  <script type="module" src="./bootstrap.mjs?v=rink27"></script>
+<script>
+(()=>{
+const get=id=>document.getElementById(id),key='rink26.standalone.setup.v1',fields=['home-team','away-team','difficulty','period-length'];
+window.dxSaveRinkSetup=()=>{
+ try{localStorage.setItem(key,JSON.stringify([...fields.map(id=>get(id).value),get('mode-goalie').classList.contains('active')]));return true;}catch{return false;}
+};
+get('save-match').onclick=e=>{
+ e.target.textContent=window.dxSaveRinkSetup()?'SETUP SAVED ✓':'SAVE FAILED';
+ setTimeout(()=>get('save-match').textContent='SAVE SETUP',2200);
+};
+const params=new URLSearchParams(location.search);
+function ready(){
+ if(!get('team-builder')||!get('loading').classList.contains('hidden'))return;
+ observer.disconnect();
+ try{
+ const data=JSON.parse(localStorage.getItem(key));
+ if(data){
+ fields.forEach((id,i)=>{
+ const field=get(id);
+ if([...field.options].some(o=>o.value===data[i])){
+ field.value=data[i];field.dispatchEvent(new Event('change',{bubbles:true}));
+ }
+ });
+ get(data[4]?'mode-goalie':'mode-skater').click();
+ }
+ }catch{}
+ if(params.has('practice')){
+ get('skip-intro').click();
+ const choice=get('academy-role');
+ if(params.get('practice')==='free'){
+  choice.value='skater-free';
+  const start=get('academy-start');
+  if(!start.disabled)start.click();
+  else {
+   const wait=new MutationObserver(()=>{if(!start.disabled){wait.disconnect();start.click();}});
+   wait.observe(start,{attributes:true,attributeFilter:['disabled']});
+  }
+ }else{choice.scrollIntoView({block:'center'});choice.focus();}
+}
+ const editor=params.get('edit');
+ if(editor==='arena'||editor==='team'){
+ get('skip-intro').click();
+ get(editor==='arena'?'arena-studio':'team-builder').click();
+ }
+}
+const observer=new MutationObserver(ready);
+observer.observe(get('loading'),{attributes:true,attributeFilter:['class']});ready();
+})();
+</script></body>
 </html>
+
+
+
+

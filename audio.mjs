@@ -1,3 +1,4 @@
+import {blast} from './horns.mjs?v=rink27';
 export class ArenaAudio {
   constructor(){this.muted=false;this.ctx=null;this.crowd=null;this.voiceCache=new Map();this.voiceLoads=new Map();this.crowdVolume=1.5;this.voiceEpoch=0;this.voiceNodes=new Set();this.chantEpoch=0;this.chantStops=new Set();}
   async unlock(){
@@ -45,7 +46,7 @@ export class ArenaAudio {
     for(let i=0;i<16;i++){const time=i*.95;cue(i%4===0?55:73.42,.8,'sine',.14,time);cue([146.83,174.61,220,196][Math.floor(i/4)],1.25,'triangle',.07,time);if(i>6)cue(293.66,.18,'square',.018,time+.47);}
     this.noise(.9,.24,650);
   }
-  event(type){
+  event(type,team,code,club){
     if(type==='shot'){this.noise(.09,.44,2200);this.tone(160,.065,'triangle',.3,0,70);}
     if(type==='pass')this.noise(.06,.25,2000);
     if(type==='board'||type==='block'){this.tone(190,.09,'triangle',.18,0,75);this.noise(.04,.15,1000);}
@@ -55,8 +56,8 @@ export class ArenaAudio {
     if(type==='freeze')this.tone(1850,.35,'sine',.1);
     if(type==='slide')this.noise(.4,.1,3500);
     if(type==='puckdrop')this.tone(1900,.22,'sine',.1);
-    if(type==='goal'){
-      this.cheer();for(const f of [110,146.83,174.6])this.tone(f,1.65,'sawtooth',.045);for(const [i,f] of [293.66,369.99,440,587.33,440,587.33].entries())this.tone(f,.25,'square',.025,1.25+i*.18);
+    if(type==='goal'&&team===0){
+      this.cheer();blast(this,code,club?.enabled?club.horn:null);
     }
     if(type==='intermission'||type==='final'){this.tone(120,1.1,'sawtooth',.13);if(type==='final')this.cheer();}
   }
