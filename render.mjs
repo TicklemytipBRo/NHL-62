@@ -1,13 +1,13 @@
 import {installOfficials} from './officials.mjs?v=rink27';
 import {mascotTick} from './mascot.mjs?v=rink27';
-import {ICE} from './physics.mjs?v=rink27';
+import {ICE} from './physics.mjs?v=winblade2';
 import {net,decorate,score} from './studio.mjs?v=rink27';
 import {screenPuckIndicator} from './stick-control.mjs?v=rink27';
 import {buildAthlete,animateAthlete,buildViewmodel,updateViewmodel,buildCrowd,animateCrowd,setupReflection,drawReflection} from './visual-x.mjs?v=rink27';
 import {ArenaDetail} from './arena-detail.mjs?v=rink27';
 import {teamPresentation,teamPack} from './team-builder.mjs?v=rink27';
 import * as THREE from './vendor/three.module.js';
-import { TEAMS, clamp } from './engine.mjs?v=hellot1';
+import { TEAMS, clamp } from './engine.mjs?v=winblade2';
 const UP=new THREE.Vector3(0,1,0);
 export class RinkRenderer {
   constructor(container,game){
@@ -127,8 +127,17 @@ export class RinkRenderer {
     const paddle=this.box(0x122132,[1.85,.49,1.6],[0,-.255,0]);
     const bands=Array.from({length:4},()=>this.box(0xffffff,[1.03,.026,1.03]));
     shaft.add(grip,paddle,...bands);
-    const blade=this.box(0x131a24,[1.12,.19,.23]);
-    const tape=this.box(0xffffff,[.36,.198,.238]);
+    // Hockey profile: a slim heel, taller rounded forward toe, flat ice edge.
+    // The negative X end is the toe, matching the physical blade axis.
+    const outline=new THREE.Shape();
+    outline.moveTo(.535,-.10);outline.lineTo(-.39,-.10);
+    outline.quadraticCurveTo(-.565,-.09,-.545,.065);
+    outline.quadraticCurveTo(-.52,.16,-.39,.155);
+    outline.lineTo(.38,.09);outline.quadraticCurveTo(.55,.085,.535,-.10);
+    const blade=new THREE.Mesh(new THREE.ExtrudeGeometry(outline,{depth:.12,bevelEnabled:true,bevelSize:.018,bevelThickness:.018,bevelSegments:2,steps:1,curveSegments:8}),this.material(0x131a24,{roughness:.38}));
+    blade.geometry.translate(0,0,-.06);blade.castShadow=true;
+
+    const tape=this.box(0xffffff,[.30,.20,.16]);
     root.add(shaft,blade,tape);root.visible=false;this.scene.add(root);
     const rig={root,shaft,grip,paddle,bands,blade,tape,heel:new THREE.Vector3(),handle:new THREE.Vector3(),axis:new THREE.Vector3()};
     this.styleStick(rig,team);
@@ -155,11 +164,11 @@ export class RinkRenderer {
     const {shaft,blade,heel,handle,axis,tape,paddle}=rig;
     // Pitch around the blade's own long axis. Its endpoints remain on the
     // physics segment, even at full loft or when the toe rotates behind us.
-    axis.set(Math.cos(b.yaw)*Math.cos(b.roll||0),Math.sin(b.roll||0),Math.sin(b.yaw)*Math.cos(b.roll||0)).multiplyScalar(hand);
+    axis.set(Math.cos(b.yaw)*Math.cos(b.roll||0),Math.sin(b.roll||0),Math.sin(b.yaw)*Math.cos(b.roll||0));
     blade.position.set(b.x,b.y,b.z);
     blade.rotation.set(b.pitch||0,-b.yaw,b.roll||0,'YZX');
     heel.copy(blade.position).addScaledVector(axis,.49);
-    tape.position.copy(blade.position).addScaledVector(axis,-.36);
+    tape.position.copy(blade.position).addScaledVector(axis,-.20);
     tape.quaternion.copy(blade.quaternion);
     // Keep the grip on the player's shooting side as the blade slides past center.
     const az=Math.atan2(p.fz,p.fx);

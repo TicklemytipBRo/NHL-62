@@ -1,4 +1,4 @@
-import {ICE,bladeTarget,goalieEquipment} from './physics.mjs?v=rink27';
+import {ICE,bladeTarget,goalieEquipment} from './physics.mjs?v=winblade2';
 export const LESSONS={
  skater:[
  ['Skate & glide','Use W A S D to build momentum. Release to glide, or hold B to stop.','move'],
@@ -72,4 +72,5 @@ export class MouseAcademy{
  next(){if(this.index>=this.steps.length-1)return false;this.index++;this.prepare();return true;}
 }
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
 

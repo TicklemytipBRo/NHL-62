@@ -1,13 +1,13 @@
-import {HockeyGame as Core,clamp} from './engine.mjs?v=hellot1';
-import {aiIntensity} from './team-ai.mjs?v=hellot1';
-import {ICE,bladeTarget} from './physics.mjs?v=rink27';
+import {HockeyGame as Core,clamp} from './engine.mjs?v=winblade2';
+import {aiIntensity} from './team-ai.mjs?v=winblade2';
+import {ICE,bladeTarget} from './physics.mjs?v=winblade2';
 export const OT_SECONDS=180;
 export function shootoutWinner(attempts,goals){
  if(attempts[0]<3||attempts[1]<3){for(const t of [0,1])if(goals[t]>goals[1-t]+Math.max(0,3-attempts[1-t]))return t;return null;}
  return attempts[0]===attempts[1]&&goals[0]!==goals[1]?(goals[0]>goals[1]?0:1):null;
 }
 export function withMatchRules(Base){return class extends Base{
- start(settings={},rosters){this.shootout=null;this.shootoutResult=null;super.start({...settings,difficulty:'hell',teamIntensity:settings.teamIntensity||[{},{}]},rosters);}
+ start(settings={},rosters){this.shootout=null;this.shootoutResult=null;super.start({...settings,difficulty:['rookie','pro','allstar','hell','nomercy'].includes(settings.difficulty)?settings.difficulty:'hell',teamIntensity:settings.teamIntensity||[{},{}]},rosters);}
  nextPeriod(){
   if(this.mode!=='intermission')return;
   if(this.period===4){if(this.score[0]===this.score[1])this.startShootout();else{this.mode='final';this.emit('final');}return;}
@@ -27,7 +27,7 @@ export function withMatchRules(Base){return class extends Base{
   if(!this.players[this.selected]?.active)this.selected=this.players.find(p=>p.team===0&&!p.goalie&&p.active)?.id??5;
  }
  goalie(p,dt){
-  const k=this.puck,dir=p.team===0?1:-1,f=aiIntensity(this,p.team,'goalie'),arrival=(p.x-k.x)/(k.vx||.001);
+  const k=this.puck,dir=p.team===0?1:-1,f=aiIntensity(this,p.team,'goalie')*({rookie:.53,pro:.72,allstar:.86,hell:1,nomercy:1.32}[this.settings.difficulty]||1),arrival=(p.x-k.x)/(k.vx||.001);
   const shot=k.vx*dir<0&&arrival>0&&arrival<1.1,screen=this.players.some(q=>q.active!==false&&!q.goalie&&q.team!==p.team&&Math.abs(q.x-p.x)<9&&Math.abs(q.z-p.z)<1.6);
   p.readTimer=(p.readTimer??0)-dt;
   if(p.readTimer<=0||!Number.isFinite(p.readZ)){p.readTimer=(this.shootout?.fired?.16:screen?.075:.025)/f;const depth=clamp(Math.min((k.x*-dir-10)*.12,(50+k.x*dir)*.30),0,3.3);p.readX=-dir*(this.shootout?49.7:shot?49.1:49.8-depth);p.readZ=shot?clamp(k.z+k.vz*arrival,-3.7,3.7):clamp(k.z*(.25+depth*.052)+(k.vz||0)*.065,-4,4);p.butterfly=shot&&arrival<.36&&k.y<1.7;}
@@ -72,7 +72,7 @@ export function withMatchRules(Base){return class extends Base{
   // CPU shooters execute a contact-range shot, then the normal puck and goalie
   // collision solver determines its result. Human shooters retain mouse physics.
   p.fx=d;p.fz=0;p.aiBlade=bladeTarget(p,0,.2,0,0);
-  if(!s.fired&&s.time>.60&&Math.hypot(p.x-k.x,p.z-k.z)<3.5){s.fired=true;const f=aiIntensity(this,p.team,'offence'),speed=49+13*f,goalX=(ICE.goalX+.25)*d,keeper=this.players[(1-p.team)*6+5],target=(keeper.z>0?-1:1)*(this.random()<.30?1.1+this.random()*.8:2.15+this.random()*.23),flight=Math.abs(goalX-k.x)/speed;keeper.readTimer=.20/aiIntensity(this,keeper.team,'goalie');Object.assign(k,{vx:speed*d,vz:(target-k.z)/flight,vy:(1.65+this.random()*.95+16.1*flight*flight)/flight,lastOwner:p.id,lastTeam:p.team,shot:true});this.drill.shotTaken=true;this.stats.shots[p.team]++;this.emit('shot',{team:p.team,player:p.id,playerName:p.name});}
+  if(!s.fired&&s.time>.60&&Math.hypot(p.x-k.x,p.z-k.z)<3.5){s.fired=true;const f=aiIntensity(this,p.team,'offence'),speed=({rookie:35,pro:41,allstar:46,hell:49,nomercy:56}[this.settings.difficulty]||49)+13*f,goalX=(ICE.goalX+.25)*d,keeper=this.players[(1-p.team)*6+5],target=(keeper.z>0?-1:1)*(this.random()<.30?1.1+this.random()*.8:2.15+this.random()*.23),flight=Math.abs(goalX-k.x)/speed;keeper.readTimer=.20/aiIntensity(this,keeper.team,'goalie');Object.assign(k,{vx:speed*d,vz:(target-k.z)/flight,vy:(1.65+this.random()*.95+16.1*flight*flight)/flight,lastOwner:p.id,lastTeam:p.team,shot:true});this.drill.shotTaken=true;this.stats.shots[p.team]++;this.emit('shot',{team:p.team,player:p.id,playerName:p.name});}
  }
  update(dt,input={}){
   const s=this.shootout;if(!s)return super.update(dt,input);

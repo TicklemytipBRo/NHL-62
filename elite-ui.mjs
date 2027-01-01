@@ -1,5 +1,5 @@
 import {TEAMS} from './teams.mjs?v=rink27';
-import {photoInput} from './studio.mjs?v=rink27';
+import {photoInput} from './studio.mjs?v=winblade2';
 import {clubLogo,PACKS,defaultTeam,teamPack,teamPresentation} from './team-builder.mjs?v=rink27';
 import {newPro,proFixture,objective,recordPro,signPro,nextProYear,trainPro,upgradePro,chooseInterview,PRO_KEY} from './pro-career.mjs?v=rink27';
 import {Zamboni} from './zamboni.mjs?v=rink27';
@@ -31,4 +31,5 @@ export function installElite(api,base){const {game,audio,showModal,hideModal,toa
  final(){if(game.settings.matchType!=='pro')return base.final();if(reported)return true;reported=true;recordPro(pro,fixture,{score:[...game.score],personal:game.proStats,overtime:game.period>3});save(PRO_KEY,pro);showModal(`<h2 id="modal-title">YOUR NEXT CHAPTER.</h2><p>${safe(pro.log[0])}</p>${pro.feedback&&pro.feedback!==pro.log[0]?'<p>'+safe(pro.feedback)+'</p>':''}<p>Coach trust ${pro.trust} · Level ${pro.level} · ${pro.points} skill points</p><button id="pro-result" class="primary">CAREER HUB</button>`);$('pro-result').onclick=()=>{returnToMenu();proHub();};return true;}
  };
 }
+
 

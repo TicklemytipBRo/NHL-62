@@ -1,6 +1,6 @@
-import {aiIntensity,attacking} from './team-ai.mjs?v=hellot1';
-import {resetTactics,updateTactics,tacticalAI,beginDraw,drawBlade} from './tactics.mjs?v=hellot1';
-import {ICE,bladeTarget,setBlade,skating,bodyContacts,stepPuck,stickContacts} from './physics.mjs?v=rink27';
+import {aiIntensity,attacking} from './team-ai.mjs?v=winblade2';
+import {resetTactics,updateTactics,tacticalAI,beginDraw,drawBlade} from './tactics.mjs?v=winblade2';
+import {ICE,bladeTarget,setBlade,skating,bodyContacts,stepPuck,stickContacts} from './physics.mjs?v=winblade2';
 import {cardFactor} from './dynasty-engine.mjs?v=rink27';
 import { TEAMS } from './teams.mjs?v=rink27';
 export { TEAMS };

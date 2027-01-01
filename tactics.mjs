@@ -1,7 +1,7 @@
-import {aiIntensity,attacking} from './team-ai.mjs?v=hellot1';
+import {aiIntensity,attacking} from './team-ai.mjs?v=winblade2';
 // Team decisions are deliberately slower than the physics tick. A plan changes
 // with the play, not on every frame. All puck movement still comes from contact.
-import {ICE,clamp,bladeTarget} from './physics.mjs?v=rink27';
+import {ICE,clamp,bladeTarget} from './physics.mjs?v=winblade2';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const dirOf=t=>t===0?1:-1;
 const unit=(x,z)=>{const m=Math.hypot(x,z)||1;return {x:x/m,z:z/m};};
@@ -34,7 +34,7 @@ function clearance(a,b,opponents){
 }
 export function worldBlade(p,x,z,yaw,pitch=0){
  const dx=x-p.x,dz=z-p.z,forward=dx*p.fx+dz*p.fz,side=dz*p.fx-dx*p.fz;
- return bladeTarget(p,side/3.6,forward/3.6,0,pitch,yaw-Math.atan2(p.fz,p.fx)-Math.PI/2,true);
+ return bladeTarget(p,side/3.6,forward/3.6,0,pitch,yaw-Math.atan2(p.fz,p.fx)-Math.PI,true);
 }
 export function resetTactics(g){g.tactics=[null,null];for(const p of g.players){p.aiPlay=null;p.aiStroke=null;p.aiCatch=null;p.aiBlade=null;p.aiKind=null;p.aiSpeed=29;p.aiRole=null;p.aiReceive=false;}}
 export function updateTactics(g,dt){

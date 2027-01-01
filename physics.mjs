@@ -21,7 +21,7 @@ export function bladeTarget(p,side=0,reach=0,lift=0,angle=0,twist=0,manual=false
  if(manual){
   // Translate in the skater's plane. Only turning or twisting changes blade yaw.
   const forward=3.6*clamp(reach,-1,1),lateral=3.6*clamp(side,-1,1);
-  const yaw=Math.atan2(p.fz,p.fx)+Math.PI/2+twist;
+  const yaw=Math.atan2(p.fz,p.fx)+Math.PI+twist;
   const toe=roll*Math.PI/180, floor=ICE.floor+Math.abs(Math.sin(toe))*.56;
   const height=floor+clamp(lift,0,1)*(MANUAL_BLADE_HEIGHT-floor);
   return {...local(p,forward,height,lateral),yaw,pitch:angle*Math.PI/180,roll:toe};
@@ -29,7 +29,7 @@ export function bladeTarget(p,side=0,reach=0,lift=0,angle=0,twist=0,manual=false
  const x=clamp(side,-1,1),z=clamp(reach,-1,1)+.55,a=Math.atan2(x,z);
  const radius=Math.min(3.6,1.1+Math.hypot(x,z)*1.65);
  const yaw=Math.atan2(p.fz,p.fx)+a;
- return {...local(p,radius*Math.cos(a),ICE.floor+clamp(lift,0,1)*1.2,radius*Math.sin(a)),yaw:yaw+Math.PI/2+twist,pitch:clamp(angle,-35,60)*Math.PI/180,roll:0};
+ return {...local(p,radius*Math.cos(a),ICE.floor+clamp(lift,0,1)*1.2,radius*Math.sin(a)),yaw:yaw+Math.PI+twist,pitch:clamp(angle,-35,60)*Math.PI/180,roll:0};
 }
 export function setBlade(p,target,dt,maxSpeed=58){
  const before=p.blade;
@@ -195,4 +195,5 @@ export function stickContacts(game,dt){
   game.emit('stickcheck',{team:winner.team,player:winner.id,playerName:winner.name,target:loser.id,targetName:loser.name});
  }
 }
+
 

@@ -1,4 +1,4 @@
-import {ICE} from './physics.mjs?v=rink27';
+import {ICE} from './physics.mjs?v=winblade2';
 import * as T from './vendor/three.module.js';
 import {clubLogo} from './team-builder.mjs?v=rink27';
 const $=id=>document.getElementById(id);
@@ -50,3 +50,4 @@ export function net(v,s){
  for(let i=1;i<12;i++){const x=i/12,z=ICE.goalHalf*Math.sqrt(1-x*x);lines.push(s*(ICE.goalX+(ICE.goalDepth-.8)*x),ICE.goalHeight,z,s*(ICE.goalX+(ICE.goalDepth-.8)*x),ICE.goalHeight,-z);}
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(lines,3));v.scene.add(new T.LineSegments(geo,new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.84})));
 }
+
